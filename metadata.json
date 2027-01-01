@@ -1,0 +1,6 @@
+{
+  "name": "ScribeFloat",
+  "description": "Floating audio player for transcription with always-visible rewind, forward, play/pause, speed toggle, and high-contrast timestamps over Google Docs, Word, and other apps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
