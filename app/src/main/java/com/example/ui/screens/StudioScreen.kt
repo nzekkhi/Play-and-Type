@@ -700,7 +700,7 @@ private fun QuickOpenEditorsCard(
                 text = if (isFloating) {
                     stringResource(R.string.quick_open_tip)
                 } else {
-                    "Tapping an editor will pin ScribeFloat floating on top automatically."
+                    "Tapping an editor will pin Play & Type floating on top automatically."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

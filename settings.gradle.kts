@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "ScribeFloat"
+rootProject.name = "Play & Type"
 
 include(":app")

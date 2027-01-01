@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ScribeFloat</string>
+    <string name="app_name">Play &amp; Type</string>
     <string name="tagline">Float audio over any doc</string>
 
     <!-- Navigation -->
@@ -16,16 +16,16 @@
 
     <!-- Permissions -->
     <string name="perm_overlay_title">Display over other apps</string>
-    <string name="perm_overlay_subtitle">Lets ScribeFloat float above Google Docs and Word without stealing keyboard focus.</string>
+    <string name="perm_overlay_subtitle">Lets Play &amp; Type float above Google Docs and Word without stealing keyboard focus.</string>
     <string name="perm_overlay_grant">Enable</string>
     <string name="perm_overlay_granted">Ready</string>
     <string name="perm_notif_title">Playback notification</string>
     <string name="perm_notif_subtitle">Keeps audio alive in the background with lock-screen skip controls.</string>
     <string name="perm_notif_grant">Allow</string>
     <string name="perm_gate_title">Quick setup to get started</string>
-    <string name="perm_gate_subtitle">ScribeFloat needs both permissions below before you can float audio controls over your writing apps.</string>
+    <string name="perm_gate_subtitle">Play &amp; Type needs both permissions below before you can float audio controls over your writing apps.</string>
     <string name="perm_gate_progress">%1$d of 2 ready</string>
-    <string name="perm_gate_footer">Once both are enabled, ScribeFloat opens automatically.</string>
+    <string name="perm_gate_footer">Once both are enabled, Play &amp; Type opens automatically.</string>
 
     <!-- Floating controls -->
     <string name="action_show_float">Float Player</string>
@@ -34,7 +34,7 @@
     <string name="status_floating_inactive">Ready to float</string>
     <string name="action_open_docs">Google Docs</string>
     <string name="action_open_word">Word</string>
-    <string name="quick_open_header">Open editor with ScribeFloat on top</string>
+    <string name="quick_open_header">Open editor with Play &amp; Type on top</string>
     <string name="quick_open_tip">Tap to jump straight to your document. Your floating bar stays pinned.</string>
     <string name="editor_not_installed">%1$s is not installed on this device</string>
 
@@ -48,7 +48,7 @@
     <string name="cd_expand_overlay">Expand floating bar</string>
     <string name="cd_collapse_overlay">Collapse floating bar</string>
     <string name="cd_close_overlay">Close floating bar</string>
-    <string name="cd_open_app">Open ScribeFloat</string>
+    <string name="cd_open_app">Open Play &amp; Type</string>
     <string name="cd_pause_hide">Pause and hide floating bar</string>
     <string name="cd_speed_decrease">Decrease speed by 0.1x</string>
     <string name="cd_speed_increase">Increase speed by 0.1x</string>
@@ -98,7 +98,7 @@
     <string name="label_keep_screen_on">Keep screen awake while floating</string>
     <string name="label_reset_position">Reset Floating Bar Size &amp; Position</string>
     <string name="position_reset_done">Floating bar size and position reset</string>
-    <string name="privacy_note">Audio stays completely on your device. ScribeFloat uses the system file picker and requests zero broad storage permissions.</string>
+    <string name="privacy_note">Audio stays completely on your device. Play &amp; Type uses the system file picker and requests zero broad storage permissions.</string>
 
     <!-- Notification -->
     <string name="notif_channel_name">Audio Playback</string>

@@ -1,4 +1,4 @@
-# ScribeFloat
+# Play & Type
 
 A lightweight floating audio player for Android built for **transcription workflows**. Keep rewind, forward, play/pause, speed controls, and high-contrast timestamps floating right over **Google Docs**, **Microsoft Word**, or any other editor without stealing keyboard focus or switching apps.
 
@@ -17,14 +17,14 @@ A lightweight floating audio player for Android built for **transcription workfl
 - **Quick drag & hide controls**
   - Grab the top bar to reposition the floating dock anywhere on screen.
   - **Hide button** temporarily pauses playback and hides the overlay; tap the notification to resume right where you left off.
-  - **Settings gear** opens ScribeFloat directly to the floating bar settings.
+  - **Settings gear** opens Play & Type directly to the floating bar settings.
   - **Close (`×`) button** completely stops playback, dismisses the overlay, and clears the notification.
-- **Direct "Open with" support** — Open any audio file straight from your file manager via *Open with → ScribeFloat* to launch the floating player immediately without opening the full-screen app.
+- **Direct "Open with" support** — Open any audio file straight from your file manager via *Open with → Play & Type* to launch the floating player immediately without opening the full-screen app.
 - **Customizable appearance** — Switch between **Light Paper** (default) and **Dark Studio** themes, adjust opacity (65%–100%), keep the screen awake while floating, and reset bar size/position anytime.
-- **Simple status notification** — Clean, distraction-free foreground notification (`ScribeFloat playing`, `ScribeFloat paused`, or `ScribeFloat paused & hidden`).
+- **Simple status notification** — Clean, distraction-free foreground notification (`Play & Type playing`, `Play & Type paused`, or `Play & Type paused & hidden`).
 - **Private & offline-first** — Audio stays completely on your device. Uses the Android system file picker with zero broad storage permissions required.
 - **Recent audio library** — Saves imported files locally with automatic resume position and per-track playback speed.
-- **Quick editor shortcuts** — Jump straight into Google Docs or Microsoft Word with ScribeFloat pinned on top.
+- **Quick editor shortcuts** — Jump straight into Google Docs or Microsoft Word with Play & Type pinned on top.
 
 ## Supported Audio Formats
 
@@ -32,7 +32,7 @@ Uses Android's built-in `MediaPlayer`, supporting standard formats such as **MP3
 
 ## Permissions
 
-ScribeFloat asks for two required permissions during first-launch setup:
+Play & Type asks for two required permissions during first-launch setup:
 
 - **Display over other apps** (`SYSTEM_ALERT_WINDOW`) — Required to float the player dock above other apps.
 - **Notifications** (`POST_NOTIFICATIONS` on Android 13+) — Required for the foreground playback status notification and tap-to-resume when hidden.

@@ -732,9 +732,9 @@ class FloatingAudioService : Service() {
         }
 
         val title = when {
-            state.isTemporarilyHidden -> "ScribeFloat paused & hidden"
-            state.isPlaying -> "ScribeFloat playing"
-            else -> "ScribeFloat paused"
+            state.isTemporarilyHidden -> "Play & Type paused & hidden"
+            state.isPlaying -> "Play & Type playing"
+            else -> "Play & Type paused"
         }
 
         val subtitle = when {

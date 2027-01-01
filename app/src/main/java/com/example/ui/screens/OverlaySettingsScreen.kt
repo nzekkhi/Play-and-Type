@@ -92,7 +92,7 @@ fun OverlaySettingsScreen(
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Preview and tune how ScribeFloat floats over Google Docs or Word",
+                        text = "Preview and tune how Play & Type floats over Google Docs or Word",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
