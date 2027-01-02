@@ -25,6 +25,7 @@ import android.provider.Settings
 import android.view.WindowManager
 import com.example.MainActivity
 import com.example.R
+import com.example.accessibility.TimestampAccessibilityService
 import com.example.data.CueBarDatabase
 import com.example.data.PlayerPreferences
 import com.example.data.PlayerPreferencesRepository
@@ -110,6 +111,7 @@ class FloatingAudioService : Service() {
             onIncreaseSpeed = { setPlaybackSpeed(PlaybackController.state.value.speed + 0.1f) },
             onResetSpeed = { setPlaybackSpeed(1.0f) },
             onToggleNormalSpeed = { toggleNormalSpeed() },
+            onInsertTimestamp = { insertTimestampAtCursor() },
             onOpenSettings = { openOverlaySettings() },
             onPauseAndHide = { pauseAndHideOverlay() },
             onCloseOverlay = { stopEverything() },
@@ -646,6 +648,35 @@ class FloatingAudioService : Service() {
     private fun resumeFromHide() {
         showOverlayIfPermitted()
         startPlayback()
+    }
+
+    private fun insertTimestampAtCursor() {
+        val state = PlaybackController.state.value
+        val posMs = if (mediaPlayer != null && isPrepared) {
+            runCatching { mediaPlayer!!.currentPosition.toLong() }.getOrDefault(state.positionMs)
+        } else {
+            state.positionMs
+        }
+        val stamp = TimestampAccessibilityService.copyFormattedTimestamp(this, posMs)
+        if (!TimestampAccessibilityService.isServiceConnected()) {
+            android.widget.Toast.makeText(
+                this,
+                getString(R.string.timestamp_copied_enable_hint, stamp),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+        serviceScope.launch {
+            // Brief yield so Android flushes the HTML clipboard entry across processes before ACTION_PASTE
+            delay(65L)
+            val pasted = TimestampAccessibilityService.pasteAtCursor()
+            val message = if (pasted) {
+                getString(R.string.timestamp_pasted, stamp)
+            } else {
+                getString(R.string.timestamp_copied_paste_hint, stamp)
+            }
+            android.widget.Toast.makeText(this@FloatingAudioService, message, android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun openMainApp() {

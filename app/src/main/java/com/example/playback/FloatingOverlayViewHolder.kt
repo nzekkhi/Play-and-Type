@@ -56,6 +56,7 @@ class FloatingOverlayViewHolder(
     private val onIncreaseSpeed: () -> Unit,
     private val onResetSpeed: () -> Unit,
     private val onToggleNormalSpeed: () -> Unit,
+    private val onInsertTimestamp: () -> Unit,
     private val onOpenSettings: () -> Unit,
     private val onPauseAndHide: () -> Unit,
     private val onCloseOverlay: () -> Unit,
@@ -82,6 +83,9 @@ class FloatingOverlayViewHolder(
     private var closeButton: ImageButton? = null
 
     private var settingsButton: ImageButton? = null
+    private var timestampButton: ImageButton? = null
+    private var transportLeftGroup: LinearLayout? = null
+    private var transportRightGroup: LinearLayout? = null
     private var playButton: ImageButton? = null
     private var rewindContainer: LinearLayout? = null
     private var rewindIcon: ImageView? = null
@@ -325,10 +329,15 @@ class FloatingOverlayViewHolder(
             }
         }
 
-        // ── 3. Transport Row: [⚙]   [rw]  [play]  [fw]   [1.0×⇄] ──
+        // ── 3. Transport Row: [⚙ ⏱]   [rw]  [play]  [fw]   [1.0×⇄] ──
         val tRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val leftGroup = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
 
         val settingsBtn = createIconButton(
@@ -342,6 +351,21 @@ class FloatingOverlayViewHolder(
                 tooltipText = context.getString(R.string.cd_open_settings)
             }
         }
+
+        val timestampBtn = createIconButton(
+            R.drawable.ic_timestamp,
+            context.getString(R.string.cd_insert_timestamp)
+        ) {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            onInsertTimestamp()
+        }.apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                tooltipText = context.getString(R.string.cd_insert_timestamp)
+            }
+        }
+
+        leftGroup.addView(settingsBtn)
+        leftGroup.addView(timestampBtn)
 
         val rwContainer = createSkipControl(R.drawable.ic_replay_skip, "-${initialPrefs.skipSeconds}s") {
             onRewind()
@@ -362,7 +386,12 @@ class FloatingOverlayViewHolder(
         val fwIcon = fwContainer.getChildAt(0) as ImageView
         val fwLabel = fwContainer.getChildAt(1) as TextView
 
-        // Quick 1.0x <-> custom speed toggle chip, symmetric with Settings button on the left
+        val rightGroup = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        }
+
+        // Quick 1.0x <-> custom speed toggle chip, balanced against leftGroup so Play stays dead-center
         val normalSpdToggle = TextView(context).apply {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             text = "1.0×"
@@ -380,6 +409,8 @@ class FloatingOverlayViewHolder(
             }
         }
 
+        rightGroup.addView(normalSpdToggle)
+
         // Balanced spacers keep Play dead-center and gently spread skip buttons as width grows
         val leftSpacer = View(context).apply {
             layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
@@ -394,7 +425,7 @@ class FloatingOverlayViewHolder(
             layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
         }
 
-        tRow.addView(settingsBtn)
+        tRow.addView(leftGroup)
         tRow.addView(leftSpacer)
         tRow.addView(rwContainer)
         tRow.addView(rwPlaySpacer)
@@ -402,7 +433,7 @@ class FloatingOverlayViewHolder(
         tRow.addView(playFwSpacer)
         tRow.addView(fwContainer)
         tRow.addView(rightSpacer)
-        tRow.addView(normalSpdToggle)
+        tRow.addView(rightGroup)
 
         content.addView(dragBarContainer)
         content.addView(header)
@@ -445,6 +476,9 @@ class FloatingOverlayViewHolder(
         pauseHideButton = hideBtn
         closeButton = closeBtn
         settingsButton = settingsBtn
+        timestampButton = timestampBtn
+        transportLeftGroup = leftGroup
+        transportRightGroup = rightGroup
         playButton = playBtn
         rewindContainer = rwContainer
         rewindIcon = rwIcon
@@ -573,6 +607,8 @@ class FloatingOverlayViewHolder(
             btn?.imageTintList = ColorStateList.valueOf(fgMuted)
             btn?.background = circularRipple(neutralRipple)
         }
+        timestampButton?.imageTintList = ColorStateList.valueOf(fgPrimary)
+        timestampButton?.background = circularRipple(neutralRipple)
         listOf(speedMinusButton, speedPlusButton).forEach { btn ->
             btn?.imageTintList = ColorStateList.valueOf(fgPrimary)
             btn?.background = circularRipple(neutralRipple)
@@ -710,16 +746,26 @@ class FloatingOverlayViewHolder(
             }
         }
 
-        // Symmetric 44dp slots inset 6dp/10dp from edges keep Play centered and pull the 1x toggle away from the edge
-        val sideSlot = dp(44)
+        // Equal 80dp side groups keep Play dead-center while housing Settings + Timestamp on the left and 1x toggle on the right
+        val sideGroupWidth = dp(80)
+        transportLeftGroup?.layoutParams = LinearLayout.LayoutParams(sideGroupWidth, dp(44))
+        transportRightGroup?.layoutParams = LinearLayout.LayoutParams(sideGroupWidth, dp(44))
+
         settingsButton?.apply {
-            setPadding(dp(11), dp(11), dp(11), dp(11))
-            layoutParams = LinearLayout.LayoutParams(sideSlot, sideSlot)
+            setPadding(dp(8), dp(10), dp(8), dp(10))
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(40))
+        }
+
+        timestampButton?.apply {
+            setPadding(dp(8), dp(10), dp(8), dp(10))
+            layoutParams = LinearLayout.LayoutParams(dp(38), dp(40)).apply {
+                marginStart = dp(2)
+            }
         }
 
         normalSpeedToggleButton?.apply {
             textSize = 11.5f
-            layoutParams = LinearLayout.LayoutParams(sideSlot, dp(34))
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(34))
         }
 
         transportRow?.setPadding(dp(6), 0, dp(10), 0)
@@ -768,8 +814,8 @@ class FloatingOverlayViewHolder(
         val sidePad = dp(12) // content start(8) + end(4)
         // Header min: title(56) + stepper(30+40+30=100) + divider(12) + hide(34) + close(34) + headerPad(8)
         val headerMin = dp(56) + dp(100) + dp(12) + dp(68) + dp(8)
-        // Transport min: settings(44) + rw(44) + play(52) + fw(44) + toggle(44) + rowPad(16)
-        val transportMin = dp(44) + dp(44) + dp(52) + dp(44) + dp(44) + dp(16)
+        // Transport min: leftGroup(80) + rw(44) + play(52) + fw(44) + rightGroup(80) + rowPad(16)
+        val transportMin = dp(80) + dp(44) + dp(52) + dp(44) + dp(80) + dp(16)
         return maxOf(headerMin, transportMin) + sidePad
     }
 

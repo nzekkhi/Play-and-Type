@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -61,6 +62,7 @@ fun OverlaySettingsScreen(
     samplePositionMs: Long,
     hasOverlayPermission: Boolean,
     hasNotificationPermission: Boolean,
+    hasAccessibilityPermission: Boolean,
     onSetOverlayTheme: (OverlayTheme) -> Unit,
     onSetOverlayOpacity: (Float) -> Unit,
     onSetOverlayWidthScale: (Float) -> Unit,
@@ -71,6 +73,7 @@ fun OverlaySettingsScreen(
     onResetPosition: () -> Unit,
     onGrantOverlayPermission: () -> Unit,
     onGrantNotificationPermission: () -> Unit,
+    onGrantAccessibilityPermission: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -311,6 +314,18 @@ fun OverlaySettingsScreen(
                         granted = hasNotificationPermission,
                         actionLabel = stringResource(R.string.perm_notif_grant),
                         onClick = onGrantNotificationPermission
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 10.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    PermissionStatusRow(
+                        icon = Icons.Outlined.Schedule,
+                        title = stringResource(R.string.perm_accessibility_title),
+                        subtitle = stringResource(R.string.perm_accessibility_subtitle),
+                        granted = hasAccessibilityPermission,
+                        actionLabel = stringResource(R.string.perm_accessibility_grant),
+                        onClick = onGrantAccessibilityPermission
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 12.dp),

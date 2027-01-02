@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
+import com.example.accessibility.TimestampAccessibilityService
 import com.example.data.CueBarDatabase
 import com.example.data.OverlayTheme
 import com.example.data.PlayerPreferences
@@ -60,6 +61,9 @@ class CueBarViewModel(application: Application) : AndroidViewModel(application) 
     private val _hasNotificationPermission = MutableStateFlow(checkNotificationPermission())
     val hasNotificationPermission: StateFlow<Boolean> = _hasNotificationPermission.asStateFlow()
 
+    private val _hasAccessibilityPermission = MutableStateFlow(checkAccessibilityPermission())
+    val hasAccessibilityPermission: StateFlow<Boolean> = _hasAccessibilityPermission.asStateFlow()
+
     private val _currentTab = MutableStateFlow(AppDestination.STUDIO)
     val currentTab: StateFlow<AppDestination> = _currentTab.asStateFlow()
 
@@ -88,7 +92,11 @@ class CueBarViewModel(application: Application) : AndroidViewModel(application) 
     fun refreshPermissions() {
         _hasOverlayPermission.value = checkOverlayPermission()
         _hasNotificationPermission.value = checkNotificationPermission()
+        _hasAccessibilityPermission.value = checkAccessibilityPermission()
     }
+
+    fun checkAccessibilityPermission(): Boolean =
+        TimestampAccessibilityService.isEnabledInSettings(context)
 
     fun checkOverlayPermission(): Boolean = Settings.canDrawOverlays(context)
 
@@ -272,6 +280,10 @@ class CueBarViewModel(application: Application) : AndroidViewModel(application) 
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         runCatching { context.startActivity(intent) }
+    }
+
+    fun openAccessibilitySettings() {
+        TimestampAccessibilityService.openAccessibilitySettings(context)
     }
 
     fun launchEditorApp(packageName: String, label: String) {

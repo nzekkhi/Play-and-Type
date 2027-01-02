@@ -23,6 +23,14 @@
     <string name="perm_notif_title">Playback notification</string>
     <string name="perm_notif_subtitle">Keeps audio alive in the background with lock-screen skip controls.</string>
     <string name="perm_notif_grant">Allow</string>
+    <string name="perm_accessibility_title">Timestamp Auto-Paste</string>
+    <string name="perm_accessibility_subtitle">Optional: lets the floating Timestamp button paste bold [unintelligible hh:mm:ss] directly at your cursor in Google Docs.</string>
+    <string name="perm_accessibility_grant">Enable</string>
+    <string name="accessibility_service_label">Play &amp; Type Timestamp Auto-Paste</string>
+    <string name="accessibility_service_desc">Pastes a bold [unintelligible hh:mm:ss] timestamp with unbolded spaces at your cursor in Google Docs or other editors only when you tap the Timestamp button on the floating bar.</string>
+    <string name="timestamp_pasted">Inserted %1$s</string>
+    <string name="timestamp_copied_enable_hint">Copied %1$s — enable Timestamp Auto-Paste in Overlay Settings for one-tap insert</string>
+    <string name="timestamp_copied_paste_hint">Copied %1$s — tap Paste at your cursor</string>
     <string name="perm_gate_title">Quick setup to get started</string>
     <string name="perm_gate_subtitle">Play &amp; Type needs both permissions below before you can float audio controls over your writing apps.</string>
     <string name="perm_gate_progress">%1$d of 2 ready</string>
@@ -55,6 +63,7 @@
     <string name="cd_speed_increase">Increase speed by 0.1x</string>
     <string name="cd_resize_overlay">Drag horizontally to resize width</string>
     <string name="cd_open_settings">Open floating bar settings</string>
+    <string name="cd_insert_timestamp">Insert bold timestamp at cursor</string>
     <string name="cd_toggle_normal_speed">Toggle between 1.0x and custom speed</string>
     <string name="cd_remove_track">Remove track from history</string>
     <string name="cd_copy_bookmarks">Copy timestamps to clipboard</string>

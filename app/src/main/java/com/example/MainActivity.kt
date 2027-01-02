@@ -128,6 +128,7 @@ private fun CueBarApp(
     val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
     val hasOverlayPermission by viewModel.hasOverlayPermission.collectAsStateWithLifecycle()
     val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsStateWithLifecycle()
+    val hasAccessibilityPermission by viewModel.hasAccessibilityPermission.collectAsStateWithLifecycle()
     val pendingNavigateHome by viewModel.pendingNavigateHome.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -328,6 +329,7 @@ private fun CueBarApp(
                                 samplePositionMs = playbackState.positionMs,
                                 hasOverlayPermission = hasOverlayPermission,
                                 hasNotificationPermission = hasNotificationPermission,
+                                hasAccessibilityPermission = hasAccessibilityPermission,
                                 onSetOverlayTheme = viewModel::setOverlayTheme,
                                 onSetOverlayOpacity = viewModel::setOverlayOpacity,
                                 onSetOverlayWidthScale = viewModel::setOverlayWidthScale,
@@ -337,7 +339,8 @@ private fun CueBarApp(
                                 onSetSpeedLongPressMs = viewModel::setSpeedLongPressMs,
                                 onResetPosition = viewModel::resetOverlayPosition,
                                 onGrantOverlayPermission = viewModel::openOverlayPermissionSettings,
-                                onGrantNotificationPermission = requestNotificationPermission
+                                onGrantNotificationPermission = requestNotificationPermission,
+                                onGrantAccessibilityPermission = viewModel::openAccessibilitySettings
                             )
                         }
                     }
