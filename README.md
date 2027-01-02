@@ -1,54 +1,115 @@
-# Play & Type
+<div align="center">
 
-A lightweight floating audio player for Android built for **transcription workflows**. Keep rewind, forward, play/pause, speed controls, and high-contrast timestamps floating right over **Google Docs**, **Microsoft Word**, or any other editor without stealing keyboard focus or switching apps.
+# 🎧 Play & Type
 
-## Features
+**Keep your audio floating right over Google Docs, Word, or Notes while you type.**
 
-- **Always-on floating dock** — Displays over other apps using `FLAG_NOT_FOCUSABLE` so your keyboard stays active inside your writing app.
-- **Centered transport controls** — Rewind, Play/Pause, and Forward stay centered in the dock and space out smoothly as you adjust the width.
-- **Customizable skip intervals** — Choose between **2s, 3s, 4s, 5s, 10s, or 15s** jumps, plus optional **auto-rewind on resume** (Off, 1s, 2s, 3s) so you never miss the first syllable after pausing.
-- **Fine-grained playback speed (0.5× – 2.0×)**
-  - Dedicated **`−`** and **`+`** stepper buttons adjust speed in **0.1×** steps.
-  - Tap the speed readout pill to cycle through speeds.
-  - **Long-press** the speed readout to reset back to **1.0×** (configurable hold time: **150ms–500ms**).
-  - **Quick `1.0×` toggle button** — temporarily drop from a custom speed (e.g., `1.3×`) to `1.0×` and tap again to jump straight back to `1.3×`.
-- **High-contrast timestamps** — Bold monospace elapsed and total timecodes with a draggable seek bar for accurate scrubbing.
-- **Horizontal width resizing** — Drag the subtle right-edge handle (or use the **Bar Width** slider in Settings) to extend the window width without distorting icons or text.
-- **Quick drag & hide controls**
-  - Grab the top bar to reposition the floating dock anywhere on screen.
-  - **Hide button** temporarily pauses playback and hides the overlay; tap the notification to resume right where you left off.
-  - **Settings gear** opens Play & Type directly to the floating bar settings.
-  - **Close (`×`) button** completely stops playback, dismisses the overlay, and clears the notification.
-- **Direct "Open with" support** — Open any audio or video file straight from your file manager via *Open with → Play & Type* to launch the floating audio-only player immediately without opening the full-screen app.
-- **Customizable appearance** — Switch between **Light Paper** (default) and **Dark Studio** themes, adjust opacity (65%–100%), keep the screen awake while floating, and reset bar size/position anytime.
-- **Simple status notification** — Clean, distraction-free foreground notification (`Play & Type playing`, `Play & Type paused`, or `Play & Type paused & hidden`).
-- **Private & offline-first** — Audio stays completely on your device. Uses the Android system file picker with zero broad storage permissions required.
-- **Recent audio library** — Saves imported files locally with automatic resume position and per-track playback speed.
-- **Quick editor shortcuts** — Jump straight into Google Docs or Microsoft Word with Play & Type pinned on top.
+*A lightweight, distraction-free Android floating player built for transcription — now with **audio-only video playback**.*
 
-## Supported Media Formats
+<br/>
 
-Uses Android's built-in `MediaPlayer` with no video surface attached, so video files play **audio only**:
-- **Audio:** MP3, M4A, AAC, WAV, OGG, FLAC, AMR, 3GP, and Opus
-- **Video (audio-only):** MP4, MKV, MOV, WebM, 3GP, M4V, and AVI (exact codec support depends on the Android device)
+![Platform](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Version](https://img.shields.io/badge/Version-10.0-E84A27?style=for-the-badge)
+![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20M3-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![CPU](https://img.shields.io/badge/CPU-32--bit%20%26%2064--bit-0A66C2?style=for-the-badge)
+![Privacy](https://img.shields.io/badge/100%25%20Offline-Zero%20Ads-1E8E3E?style=for-the-badge)
 
-## Permissions
+</div>
+
+---
+
+> [!TIP]
+> **Got an MP4 or screen recording to transcribe?** Open it directly with **Play & Type** — no need to convert it to MP3 first. It skips video rendering completely and plays **audio only** inside the exact same floating bar.
+
+## 🎛️ The Floating Dock at a Glance
+
+```text
+╭──────────────────── ▬▬▬▬▬ ────────────────────╮
+│  [ − | 1.3× | + ]                   [Hide] [×]│  ← Drag from top bar
+│   01:24  ━━━━━━━━●━━━━━━━━━━━━━━━  14:08      │  ← Bold, high-contrast timers
+│  [⚙]        [⟲ 4s]  [ ❚❚ ]  [4s ⟳]   [1.0×]  ▌│  ← Drag right edge to widen
+╰───────────────────────────────────────────────╯
+```
+
+Everything stays **always on top** without stealing keyboard focus (`FLAG_NOT_FOCUSABLE`), so your cursor stays right inside your document while you rewind, pause, or tweak speed.
+
+---
+
+## ✨ What Makes It Great for Transcription
+
+| Feature | Details |
+| :--- | :--- |
+| 🪟 **Always-on floating dock** | Floats smoothly above **Google Docs**, **Microsoft Word**, **Notes**, or any app without closing your keyboard. |
+| 🎬 **Audio & video (audio-only)** | Pick or *Open with* **MP3, WAV, M4A, MP4, MKV, MOV, WebM**, and more — videos play **audio only** to save battery. |
+| 🔇 **Silent video guard** | Automatically warns you if a video has no audio track instead of playing dead silence. |
+| ⏪ **Quick skip & auto-rewind** | Choose **2s, 3s, 4s, 5s, 10s, or 15s** skip steps, plus optional **auto-rewind on resume** (**Off, 1s, 2s, 3s**). |
+| ⚡ **Smart speed controls** | **0.5× – 2.0×** in **0.1×** steps via **`−` / `+`**, tap to cycle, **long-press to reset** to `1.0×` (**150–500ms**). |
+| 🔁 **One-tap `1.0×` toggle** | Playing at `1.3×`? Tap the quick toggle chip to dip to `1.0×`, then tap again to jump straight back to `1.3×`. |
+| ⏱️ **High-contrast timers** | Bold monospace elapsed & total timecodes with a draggable seek bar for pinpoint scrubbing. |
+| ↔️ **Horizontal width resizing** | Drag the right-edge handle (or use the **Bar Width** slider) to widen the dock without distorting buttons. |
+| 🎨 **Light & Dark themes** | **Light Paper** (default) and **Dark Studio** styles with **65%–100%** opacity control. |
+| 🚀 **Direct *"Open with"*** | Launch any audio or video file straight from your file manager into the floating bar — skips the main app entirely. |
+| 📚 **Local recent library** | Saves resume positions, playback speed, and real waveform previews on your device (with video icons for video files). |
+| 🔒 **Private & offline-first** | Uses Android's zero-permission system file picker. **No internet, no account, no broad storage permissions.** |
+
+---
+
+## 🎯 Handy Controls
+
+- **Top bar:** Drag anywhere along the top grip to move the floating dock around your screen.
+- **Hide button:** Pauses audio and tucks the dock away — tap the notification anytime to pop right back where you left off.
+- **Settings gear (`⚙`):** Jumps straight into floating-bar customization.
+- **Close (`×`):** Stops playback, removes the overlay, and clears the notification cleanly.
+- **Quick editor shortcuts:** Open **Google Docs** or **Microsoft Word** directly from the app with Play & Type pinned on top.
+
+---
+
+## 📂 Supported Media Formats
+
+| Category | Formats |
+| :--- | :--- |
+| 🎵 **Audio** | `MP3` · `M4A` · `AAC` · `WAV` · `OGG` · `FLAC` · `AMR` · `3GP` · `Opus` |
+| 🎥 **Video *(audio-only)*** | `MP4` · `MKV` · `MOV` · `WebM` · `3GP` · `M4V` · `AVI` |
+
+> [!NOTE]
+> Uses Android's built-in `MediaPlayer` with **no video surface attached**, so exact codec support depends on your device. Because it's pure Kotlin with no restricted native libraries, the APK runs on both **32-bit and 64-bit** Android devices (`armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`).
+
+---
+
+## 📥 Getting the App
+
+Download the latest **`PlayAndType-*.apk`** from the **Releases** section on the right side of this repository and install it on any Android **7.0+** device.
+
+<details>
+<summary><b>🔐 Permissions Used (Click to expand)</b></summary>
 
 Play & Type asks for two required permissions during first-launch setup:
 
-- **Display over other apps** (`SYSTEM_ALERT_WINDOW`) — Required to float the player dock above other apps.
-- **Notifications** (`POST_NOTIFICATIONS` on Android 13+) — Required for the foreground playback status notification and tap-to-resume when hidden.
+- **Display over other apps** (`SYSTEM_ALERT_WINDOW`) — Lets the floating dock sit on top of your editor.
+- **Notifications** (`POST_NOTIFICATIONS` on Android 13+) — Shows the minimal playback status notification (`Play & Type playing`, `Play & Type paused`, or `Play & Type paused & hidden`) and tap-to-resume when hidden.
 
-Other standard permissions used:
-- `FOREGROUND_SERVICE` & `FOREGROUND_SERVICE_MEDIA_PLAYBACK` — Keeps audio playback alive while using other apps.
-- `WAKE_LOCK` — Supports the optional *Keep screen awake while floating* setting.
+Standard background permissions:
+- `FOREGROUND_SERVICE` & `FOREGROUND_SERVICE_MEDIA_PLAYBACK` — Keeps playback alive while you type in other apps.
+- `WAKE_LOCK` — Supports the optional *Keep screen awake while floating* toggle.
 
-No internet, account, or broad storage permissions are required.
+**Not requested:** Internet · Location · Camera · Microphone · Broad Storage (`READ_MEDIA_*`)
 
-## Tech Stack
+</details>
+
+<details>
+<summary><b>🛠️ Tech Stack (Click to expand)</b></summary>
 
 - **Language:** Kotlin
-- **UI:** Jetpack Compose + Material Design 3 (with programmatic `WindowManager` overlay for the floating dock)
-- **Local storage:** Room (recent audio & resume progress) + DataStore Preferences (overlay settings)
-- **Media:** Android `MediaPlayer` + `MediaSession` foreground service
-- **Minimum Android version:** Android 7.0 (API 24)
+- **UI:** Jetpack Compose + Material Design 3 + programmatic `WindowManager` overlay
+- **Local storage:** Room (recent files & resume positions) + DataStore Preferences (overlay settings)
+- **Media:** Android `MediaPlayer`, `MediaMetadataRetriever`, `MediaExtractor` (waveforms & audio-track detection), `MediaSession` foreground service
+- **CI/CD:** GitHub Actions workflow (`.github/workflows/android-release.yml`) for automated APK builds & releases
+- **Min SDK:** API 24 (Android 7.0)
+
+</details>
+
+---
+
+<div align="center">
+<sub>Built for fast, focused mobile transcription — press play, stay in your doc, and type away.</sub>
+</div>
