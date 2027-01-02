@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Optional release tag (e.g. v10.0) to publish a GitHub Release'
+        description: 'Optional release tag (e.g. v1.1) to publish a GitHub Release'
         required: false
         type: string
 
@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -99,11 +101,36 @@ jobs:
           name: PlayAndType-APK
           path: dist/*.apk
 
+      - name: Generate plain-text changelog
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        env:
+          TAG_NAME: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          PREV_TAG=$(git tag --merged HEAD --sort=-v:refname 'v*' | grep -vxF "$TAG_NAME" | head -n 1 || true)
+          if [ -n "$PREV_TAG" ]; then
+            echo "## What's Changed" > release_notes.txt
+            echo "" >> release_notes.txt
+            NOTES=$(git log --no-merges --pretty=format:"- %s" "${PREV_TAG}..HEAD" || true)
+            if [ -z "$NOTES" ]; then
+              NOTES="- Maintenance updates and fixes"
+            fi
+          else
+            echo "## Release Notes" > release_notes.txt
+            echo "" >> release_notes.txt
+            NOTES=$(git log --no-merges --pretty=format:"- %s" -n 15 HEAD || true)
+            if [ -z "$NOTES" ]; then
+              NOTES="- Initial release of Play & Type"
+            fi
+          fi
+          printf '%s\n' "$NOTES" >> release_notes.txt
+          cat release_notes.txt
+
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           name: Play & Type ${{ inputs.release_tag || github.ref_name }}
-          generate_release_notes: true
+          body_path: release_notes.txt
+          generate_release_notes: false
           files: dist/*.apk

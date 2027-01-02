@@ -9,7 +9,7 @@
 <br/>
 
 ![Platform](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-3DDC84?style=for-the-badge&logo=android&logoColor=white)
-![Version](https://img.shields.io/badge/Version-10.1-E84A27?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-1.1-E84A27?style=for-the-badge)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20M3-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
 ![CPU](https://img.shields.io/badge/CPU-32--bit%20%26%2064--bit-0A66C2?style=for-the-badge)
 ![Privacy](https://img.shields.io/badge/100%25%20Offline-Zero%20Ads-1E8E3E?style=for-the-badge)
