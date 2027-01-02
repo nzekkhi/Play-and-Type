@@ -110,14 +110,14 @@ jobs:
           if [ -n "$PREV_TAG" ]; then
             echo "## What's Changed" > release_notes.txt
             echo "" >> release_notes.txt
-            NOTES=$(git log --no-merges --pretty=format:"- %s" "${PREV_TAG}..HEAD" || true)
+            NOTES=$(git log --no-merges --pretty=format:"- %s" "${PREV_TAG}..HEAD" | grep -viE '^- (docs|chore|ci)(\([^)]*\))?:' || true)
             if [ -z "$NOTES" ]; then
               NOTES="- Maintenance updates and fixes"
             fi
           else
             echo "## Release Notes" > release_notes.txt
             echo "" >> release_notes.txt
-            NOTES=$(git log --no-merges --pretty=format:"- %s" -n 15 HEAD || true)
+            NOTES=$(git log --no-merges --pretty=format:"- %s" -n 15 HEAD | grep -viE '^- (docs|chore|ci)(\([^)]*\))?:' || true)
             if [ -z "$NOTES" ]; then
               NOTES="- Initial release of Play & Type"
             fi
