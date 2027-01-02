@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.VideoFile
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -161,8 +162,13 @@ private fun TrackHistoryCard(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
+                    val isVideoTrack = track.mimeType.startsWith("video/", ignoreCase = true)
                     Icon(
-                        imageVector = if (isActive) Icons.Rounded.PlayArrow else Icons.Outlined.AudioFile,
+                        imageVector = when {
+                            isActive -> Icons.Rounded.PlayArrow
+                            isVideoTrack -> Icons.Outlined.VideoFile
+                            else -> Icons.Outlined.AudioFile
+                        },
                         contentDescription = null,
                         tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(22.dp)

@@ -192,7 +192,7 @@ private fun CueBarApp(
     }
 
     val launchAudioPicker: () -> Unit = {
-        audioPickerLauncher.launch(arrayOf("audio/*"))
+        audioPickerLauncher.launch(arrayOf("audio/*", "video/*"))
     }
 
     // Require both Overlay and Notification permissions before entering the app

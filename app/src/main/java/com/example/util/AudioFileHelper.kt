@@ -17,7 +17,8 @@ data class AudioFileMetadata(
     val title: String,
     val durationMs: Long,
     val sizeBytes: Long,
-    val mimeType: String
+    val mimeType: String,
+    val hasAudioTrack: Boolean = true
 )
 
 object AudioFileHelper {
@@ -30,7 +31,7 @@ object AudioFileHelper {
     }
 
     suspend fun extractMetadata(context: Context, uri: Uri): AudioFileMetadata = withContext(Dispatchers.IO) {
-        var displayName = uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { "Audio Recording" } ?: "Audio Recording"
+        var displayName = uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { "Media Recording" } ?: "Media Recording"
         var sizeBytes = 0L
 
         runCatching {
@@ -51,17 +52,32 @@ object AudioFileHelper {
 
         val mimeType = runCatching { context.contentResolver.getType(uri) }.getOrNull() ?: "audio/*"
         var durationMs = 0L
+        var hasAudioMeta: String? = null
         val retriever = MediaMetadataRetriever()
         runCatching {
             retriever.setDataSource(context, uri)
             val durStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
             durationMs = durStr?.toLongOrNull() ?: 0L
+            hasAudioMeta = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO)
         }
         runCatching { retriever.release() }
 
-        // Strip common audio extensions for a cleaner deck title
+        val isVideo = mimeType.startsWith("video/", ignoreCase = true) ||
+            Regex("\\.(mp4|mov|mkv|avi|m4v|wmv|flv|mpeg|mpg)$", RegexOption.IGNORE_CASE).containsMatchIn(displayName)
+
+        val hasAudioTrack = when {
+            hasAudioMeta.equals("yes", ignoreCase = true) -> true
+            hasAudioMeta.equals("no", ignoreCase = true) -> false
+            isVideo -> hasAudioTrackViaExtractor(context, uri)
+            else -> true
+        }
+
+        // Strip common audio and video extensions for a cleaner deck title
         val cleanTitle = displayName
-            .replace(Regex("\\.(mp3|m4a|wav|ogg|flac|aac|opus|amr|3gp|webm|wma)$", RegexOption.IGNORE_CASE), "")
+            .replace(
+                Regex("\\.(mp3|m4a|wav|ogg|flac|aac|opus|amr|3gp|webm|wma|mp4|mov|mkv|avi|m4v|wmv|flv|mpeg|mpg)$", RegexOption.IGNORE_CASE),
+                ""
+            )
             .replace('_', ' ')
             .trim()
             .ifBlank { displayName }
@@ -70,8 +86,30 @@ object AudioFileHelper {
             title = cleanTitle,
             durationMs = durationMs.coerceAtLeast(0L),
             sizeBytes = sizeBytes.coerceAtLeast(0L),
-            mimeType = mimeType
+            mimeType = mimeType,
+            hasAudioTrack = hasAudioTrack
         )
+    }
+
+    private fun hasAudioTrackViaExtractor(context: Context, uri: Uri): Boolean {
+        val extractor = MediaExtractor()
+        var found = false
+        var inspected = false
+        runCatching {
+            extractor.setDataSource(context, uri, null)
+            inspected = true
+            for (i in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(i)
+                val mime = format.getString(MediaFormat.KEY_MIME) ?: ""
+                if (mime.startsWith("audio/")) {
+                    found = true
+                    break
+                }
+            }
+        }
+        runCatching { extractor.release() }
+        // Only reject when we successfully inspected tracks and confirmed zero audio tracks
+        return if (inspected) found else true
     }
 
     /**

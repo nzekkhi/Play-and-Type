@@ -10,9 +10,10 @@
     <!-- Hero / Empty state -->
     <string name="hero_title">Transcribe without switching apps</string>
     <string name="hero_subtitle">Keep rewind, forward, and play/pause floating right over Google Docs, Word, or Notes while you type.</string>
-    <string name="action_import_audio">Import Audio File</string>
+    <string name="action_import_audio">Import Audio or Video</string>
     <string name="action_import_another">Switch File</string>
-    <string name="empty_recent_hint">Pick any MP3, WAV, M4A, OGG, or voice memo stored on your device.</string>
+    <string name="empty_recent_hint">Pick any audio (MP3, WAV, M4A, OGG) or video (MP4, MKV, MOV, WebM) — videos play audio only.</string>
+    <string name="error_no_audio_track">This video has no audio track to play.</string>
 
     <!-- Permissions -->
     <string name="perm_overlay_title">Display over other apps</string>
@@ -73,7 +74,7 @@
     <string name="empty_bookmarks_title">No bookmarks yet</string>
     <string name="empty_bookmarks_hint">Tap the bookmark button in the Studio deck or floating bar to flag key moments.</string>
     <string name="empty_library_title">No recent audio</string>
-    <string name="empty_library_hint">Imported recordings appear here with saved resume positions.</string>
+    <string name="empty_library_hint">Imported audio and video files appear here with saved resume positions.</string>
 
     <!-- Settings -->
     <string name="section_overlay_appearance">Floating Bar Appearance</string>

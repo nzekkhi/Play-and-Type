@@ -19,16 +19,18 @@ A lightweight floating audio player for Android built for **transcription workfl
   - **Hide button** temporarily pauses playback and hides the overlay; tap the notification to resume right where you left off.
   - **Settings gear** opens Play & Type directly to the floating bar settings.
   - **Close (`×`) button** completely stops playback, dismisses the overlay, and clears the notification.
-- **Direct "Open with" support** — Open any audio file straight from your file manager via *Open with → Play & Type* to launch the floating player immediately without opening the full-screen app.
+- **Direct "Open with" support** — Open any audio or video file straight from your file manager via *Open with → Play & Type* to launch the floating audio-only player immediately without opening the full-screen app.
 - **Customizable appearance** — Switch between **Light Paper** (default) and **Dark Studio** themes, adjust opacity (65%–100%), keep the screen awake while floating, and reset bar size/position anytime.
 - **Simple status notification** — Clean, distraction-free foreground notification (`Play & Type playing`, `Play & Type paused`, or `Play & Type paused & hidden`).
 - **Private & offline-first** — Audio stays completely on your device. Uses the Android system file picker with zero broad storage permissions required.
 - **Recent audio library** — Saves imported files locally with automatic resume position and per-track playback speed.
 - **Quick editor shortcuts** — Jump straight into Google Docs or Microsoft Word with Play & Type pinned on top.
 
-## Supported Audio Formats
+## Supported Media Formats
 
-Uses Android's built-in `MediaPlayer`, supporting standard formats such as **MP3, M4A, AAC, WAV, OGG, FLAC, AMR, 3GP, and Opus** (exact codec support depends on the Android device).
+Uses Android's built-in `MediaPlayer` with no video surface attached, so video files play **audio only**:
+- **Audio:** MP3, M4A, AAC, WAV, OGG, FLAC, AMR, 3GP, and Opus
+- **Video (audio-only):** MP4, MKV, MOV, WebM, 3GP, M4V, and AVI (exact codec support depends on the Android device)
 
 ## Permissions
 

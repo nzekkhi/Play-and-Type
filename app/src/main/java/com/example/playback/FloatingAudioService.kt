@@ -209,6 +209,16 @@ class FloatingAudioService : Service() {
         showOverlayIfPermitted()
         serviceScope.launch {
             val meta = AudioFileHelper.extractMetadata(this@FloatingAudioService, uri)
+            if (!meta.hasAudioTrack) {
+                val msg = getString(R.string.error_no_audio_track)
+                android.widget.Toast.makeText(this@FloatingAudioService, msg, android.widget.Toast.LENGTH_LONG).show()
+                PlaybackController.updateState { it.copy(isBuffering = false, isPlaying = false, errorMessage = msg) }
+                PlaybackController.emitEvent(PlaybackEvent.Error(msg))
+                if (!PlaybackController.state.value.isLoaded) {
+                    stopEverything()
+                }
+                return@launch
+            }
             val uriStr = uri.toString()
             val dao = database.cueBarDao()
             val existing = dao.getTrackByUri(uriStr)

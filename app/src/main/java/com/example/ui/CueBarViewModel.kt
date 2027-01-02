@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.data.CueBarDatabase
 import com.example.data.OverlayTheme
 import com.example.data.PlayerPreferences
@@ -109,6 +110,10 @@ class CueBarViewModel(application: Application) : AndroidViewModel(application) 
         AudioFileHelper.tryTakePersistableReadPermission(context, uri)
         viewModelScope.launch {
             val meta = AudioFileHelper.extractMetadata(context, uri)
+            if (!meta.hasAudioTrack) {
+                _snackbarMessages.tryEmit(context.getString(R.string.error_no_audio_track))
+                return@launch
+            }
             val uriStr = uri.toString()
             val existing = dao.getTrackByUri(uriStr)
             val trackId: Long
