@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.cuebar.trqvmk"
     minSdk = 24
     targetSdk = 37
-    versionCode = 11
-    versionName = "1.1"
+    versionCode = 12
+    versionName = "12.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

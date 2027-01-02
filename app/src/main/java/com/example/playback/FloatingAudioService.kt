@@ -66,6 +66,9 @@ class FloatingAudioService : Service() {
     private var isNoisyReceiverRegistered = false
     private var isStopping = false
     private var lastNonNormalSpeed = 1.0f
+    private var lastAppliedSpeed = 1.0f
+    private var hasAttemptedRecovery = false
+    private var hasPlaybackEverStarted = false
 
     private val becomingNoisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -264,6 +267,23 @@ class FloatingAudioService : Service() {
         }
     }
 
+    private fun recoverPlayerAtCurrentPosition(autoPlay: Boolean) {
+        val state = PlaybackController.state.value
+        val trackId = state.trackId ?: return
+        val uriStr = state.uriString?.takeIf { it.isNotBlank() } ?: return
+        if (isStopping) return
+        loadAudio(
+            trackId = trackId,
+            uriString = uriStr,
+            title = state.title,
+            startPositionMs = state.positionMs,
+            initialDurationMs = state.durationMs,
+            speed = state.speed,
+            autoPlay = autoPlay,
+            isRecovery = true
+        )
+    }
+
     private fun loadAudio(
         trackId: Long,
         uriString: String,
@@ -271,10 +291,16 @@ class FloatingAudioService : Service() {
         startPositionMs: Long,
         initialDurationMs: Long,
         speed: Float,
-        autoPlay: Boolean
+        autoPlay: Boolean,
+        isRecovery: Boolean = false
     ) {
         releasePlayer()
         isPrepared = false
+        lastAppliedSpeed = 1.0f
+        if (!isRecovery) {
+            hasAttemptedRecovery = false
+        }
+        hasPlaybackEverStarted = false
         pendingSeekMs = startPositionMs.coerceAtLeast(0L)
         pendingAutoPlay = autoPlay
 
@@ -297,17 +323,19 @@ class FloatingAudioService : Service() {
                 speed = clampedInitialSpeed,
                 lastNonNormalSpeed = lastNonNormalSpeed,
                 errorMessage = null,
-                waveform = emptyList()
+                waveform = if (isRecovery && it.uriString == uriString) it.waveform else emptyList()
             )
         }
 
         // Load waveform envelope off the main thread
-        waveformJob?.cancel()
-        waveformJob = serviceScope.launch {
-            val uri = Uri.parse(uriString)
-            val peaks = AudioFileHelper.sampleWaveform(this@FloatingAudioService, uri, buckets = 58)
-            if (PlaybackController.state.value.uriString == uriString) {
-                PlaybackController.updateState { it.copy(waveform = peaks) }
+        if (!isRecovery || PlaybackController.state.value.waveform.isEmpty()) {
+            waveformJob?.cancel()
+            waveformJob = serviceScope.launch {
+                val uri = Uri.parse(uriString)
+                val peaks = AudioFileHelper.sampleWaveform(this@FloatingAudioService, uri, buckets = 58)
+                if (PlaybackController.state.value.uriString == uriString) {
+                    PlaybackController.updateState { it.copy(waveform = peaks) }
+                }
             }
         }
 
@@ -320,15 +348,18 @@ class FloatingAudioService : Service() {
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .build()
             )
+            runCatching { player.setWakeMode(this, android.os.PowerManager.PARTIAL_WAKE_LOCK) }
             player.setDataSource(this, Uri.parse(uriString))
             player.setOnPreparedListener { mp ->
+                if (mp !== mediaPlayer) return@setOnPreparedListener
                 isPrepared = true
-                val dur = mp.duration.toLong().coerceAtLeast(0L)
+                lastAppliedSpeed = 1.0f
+                val dur = runCatching { mp.duration.toLong().coerceAtLeast(0L) }.getOrDefault(initialDurationMs.coerceAtLeast(0L))
                 val targetSeek = (pendingSeekMs ?: 0L).coerceIn(0L, dur)
+                pendingSeekMs = null
                 if (targetSeek > 0L) {
                     seekPlayerInternal(mp, targetSeek)
                 }
-                applySpeedInternal(mp, PlaybackController.state.value.speed)
 
                 PlaybackController.updateState {
                     it.copy(
@@ -344,10 +375,11 @@ class FloatingAudioService : Service() {
 
                 if (pendingAutoPlay) {
                     pendingAutoPlay = false
-                    startPlayback()
+                    startPlayback(skipAutoRewind = isRecovery)
                 }
             }
-            player.setOnCompletionListener {
+            player.setOnCompletionListener { mp ->
+                if (mp !== mediaPlayer) return@setOnCompletionListener
                 val dur = PlaybackController.state.value.durationMs
                 PlaybackController.updateState {
                     it.copy(isPlaying = false, positionMs = dur)
@@ -358,17 +390,34 @@ class FloatingAudioService : Service() {
                 updateNotification()
                 overlayHolder?.updateState(PlaybackController.state.value)
             }
-            player.setOnErrorListener { _, what, extra ->
+            player.setOnErrorListener { mp, what, extra ->
+                if (mp !== mediaPlayer) return@setOnErrorListener true
+                val stateBefore = PlaybackController.state.value
+                val wasPlaying = stateBefore.isPlaying
+                isPrepared = false
+                stopTicker()
+
+                if (!hasAttemptedRecovery && stateBefore.isLoaded && !stateBefore.uriString.isNullOrBlank() &&
+                    (what == MediaPlayer.MEDIA_ERROR_SERVER_DIED || what == MediaPlayer.MEDIA_ERROR_UNKNOWN)
+                ) {
+                    hasAttemptedRecovery = true
+                    recoverPlayerAtCurrentPosition(autoPlay = wasPlaying)
+                    return@setOnErrorListener true
+                }
+
                 val msg = "Could not play audio file (code $what/$extra)"
                 PlaybackController.updateState {
                     it.copy(isBuffering = false, isPlaying = false, errorMessage = msg)
                 }
                 PlaybackController.emitEvent(PlaybackEvent.Error(msg))
+                updateNotification()
+                overlayHolder?.updateState(PlaybackController.state.value)
                 true
             }
             player.prepareAsync()
-        }.onFailure { err ->
-            val msg = "Unable to open audio file. Please re-import it."
+        }.onFailure {
+            isPrepared = false
+            val msg = "Unable to open media file. Please re-import it."
             PlaybackController.updateState {
                 it.copy(isBuffering = false, isPlaying = false, errorMessage = msg)
             }
@@ -384,21 +433,40 @@ class FloatingAudioService : Service() {
             openMainApp()
             return
         }
-        if (state.isPlaying) pausePlayback() else startPlayback()
+        val actuallyPlaying = mediaPlayer?.let { mp ->
+            if (isPrepared) runCatching { mp.isPlaying }.getOrDefault(false) else false
+        } ?: false
+        if (state.isPlaying && actuallyPlaying) pausePlayback() else startPlayback()
     }
 
-    private fun startPlayback() {
-        val mp = mediaPlayer ?: return
-        if (!isPrepared) {
-            pendingAutoPlay = true
+    private fun startPlayback(skipAutoRewind: Boolean = false) {
+        val currentState = PlaybackController.state.value
+        val mp = mediaPlayer
+        if (mp == null || !isPrepared) {
+            if (currentState.isLoaded && !currentState.uriString.isNullOrBlank()) {
+                if (currentState.isBuffering) {
+                    pendingAutoPlay = true
+                } else {
+                    recoverPlayerAtCurrentPosition(autoPlay = true)
+                }
+            }
             return
         }
-        if (!requestAudioFocus()) return
+        if (!requestAudioFocus()) {
+            android.widget.Toast.makeText(
+                this,
+                "Audio is busy in another app. Tap Play again to retry.",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            PlaybackController.updateState { it.copy(isPlaying = false) }
+            updateNotification()
+            overlayHolder?.updateState(PlaybackController.state.value)
+            return
+        }
 
         // Transcription convenience: slight auto-rewind when resuming from pause
-        val currentState = PlaybackController.state.value
         val autoRewindMs = currentPrefs.autoRewindOnResumeSeconds * 1000L
-        if (!currentState.isPlaying && autoRewindMs > 0L && currentState.positionMs > 0L &&
+        if (!skipAutoRewind && !currentState.isPlaying && autoRewindMs > 0L && currentState.positionMs > 0L &&
             currentState.positionMs < currentState.durationMs - 500L
         ) {
             val target = (currentState.positionMs - autoRewindMs).coerceAtLeast(0L)
@@ -410,9 +478,36 @@ class FloatingAudioService : Service() {
         }
 
         registerNoisyReceiver()
-        applySpeedInternal(mp, currentState.speed)
-        runCatching { mp.start() }
-        PlaybackController.updateState { it.copy(isPlaying = true) }
+        val startedOk = runCatching {
+            mp.setVolume(1.0f, 1.0f)
+            mp.start()
+            mp.isPlaying
+        }.getOrDefault(false)
+
+        if (!startedOk) {
+            // Codec or audio server was reclaimed during a long pause; seamlessly rebuild at saved position
+            if (!hasAttemptedRecovery && currentState.isLoaded && !currentState.uriString.isNullOrBlank()) {
+                hasAttemptedRecovery = true
+                recoverPlayerAtCurrentPosition(autoPlay = true)
+                return
+            }
+            android.widget.Toast.makeText(
+                this,
+                "Could not resume playback. Please re-open the file.",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            PlaybackController.updateState { it.copy(isPlaying = false) }
+            updateNotification()
+            overlayHolder?.updateState(PlaybackController.state.value)
+            return
+        }
+
+        // Apply custom speed only while actively playing so paused video codecs never get wedged
+        if (kotlin.math.abs(currentState.speed - lastAppliedSpeed) >= 0.04f) {
+            applySpeedInternal(mp, currentState.speed)
+        }
+        hasPlaybackEverStarted = true
+        PlaybackController.updateState { it.copy(isPlaying = true, errorMessage = null) }
         startTicker()
         updateMediaSessionState()
         updateNotification()
@@ -471,7 +566,7 @@ class FloatingAudioService : Service() {
             it.copy(speed = clamped, lastNonNormalSpeed = lastNonNormalSpeed)
         }
         val mp = mediaPlayer
-        if (mp != null && isPrepared) {
+        if (mp != null && isPrepared && runCatching { mp.isPlaying }.getOrDefault(false)) {
             applySpeedInternal(mp, clamped)
         }
         val trackId = PlaybackController.state.value.trackId
@@ -611,28 +706,32 @@ class FloatingAudioService : Service() {
     }
 
     private fun applySpeedInternal(mp: MediaPlayer, speed: Float) {
-        val wasPlaying = runCatching { mp.isPlaying }.getOrDefault(false)
+        val target = speed.coerceIn(0.5f, 2.0f)
         runCatching {
             val params = PlaybackParams().apply {
-                this.speed = speed.coerceIn(0.5f, 2.0f)
+                this.speed = target
                 this.pitch = 1.0f
             }
             mp.playbackParams = params
-            if (!wasPlaying) {
-                // On several Android versions setting playbackParams starts playback; restore pause state
-                mp.pause()
-            }
+            lastAppliedSpeed = target
         }
     }
 
     private fun startTicker() {
         tickerJob?.cancel()
         tickerJob = serviceScope.launch {
+            var activeTicks = 0
             while (isActive) {
                 val mp = mediaPlayer
-                if (mp != null && isPrepared && runCatching { mp.isPlaying }.getOrDefault(false)) {
-                    val pos = runCatching { mp.currentPosition.toLong() }.getOrDefault(PlaybackController.state.value.positionMs)
-                    val dur = runCatching { mp.duration.toLong() }.getOrDefault(PlaybackController.state.value.durationMs)
+                val playingNow = mp != null && isPrepared && runCatching { mp.isPlaying }.getOrDefault(false)
+                if (playingNow) {
+                    activeTicks++
+                    if (activeTicks >= 5 && hasPlaybackEverStarted) {
+                        // Once playback runs smoothly for ~1s, allow future pause/resume recoveries too
+                        hasAttemptedRecovery = false
+                    }
+                    val pos = runCatching { mp!!.currentPosition.toLong() }.getOrDefault(PlaybackController.state.value.positionMs)
+                    val dur = runCatching { mp!!.duration.toLong() }.getOrDefault(PlaybackController.state.value.durationMs)
                     PlaybackController.updateState {
                         it.copy(positionMs = pos, durationMs = if (dur > 0L) dur else it.durationMs)
                     }
@@ -642,6 +741,18 @@ class FloatingAudioService : Service() {
                         lastSaveTimestamp = now
                         persistCurrentProgress()
                     }
+                } else if (PlaybackController.state.value.isPlaying && !PlaybackController.state.value.isBuffering) {
+                    // Player stopped unexpectedly (e.g. reclaimed codec/audio track) — recover once or sync UI state
+                    if (!hasAttemptedRecovery && PlaybackController.state.value.isLoaded) {
+                        hasAttemptedRecovery = true
+                        recoverPlayerAtCurrentPosition(autoPlay = true)
+                    } else {
+                        PlaybackController.updateState { it.copy(isPlaying = false) }
+                        updateMediaSessionState()
+                        updateNotification()
+                        overlayHolder?.updateState(PlaybackController.state.value)
+                    }
+                    break
                 }
                 delay(200L)
             }
