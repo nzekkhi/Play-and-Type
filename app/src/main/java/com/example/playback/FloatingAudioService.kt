@@ -670,12 +670,13 @@ class FloatingAudioService : Service() {
             // Brief yield so Android flushes the HTML clipboard entry across processes before ACTION_PASTE
             delay(65L)
             val pasted = TimestampAccessibilityService.pasteAtCursor()
-            val message = if (pasted) {
-                getString(R.string.timestamp_pasted, stamp)
-            } else {
-                getString(R.string.timestamp_copied_paste_hint, stamp)
+            if (!pasted) {
+                android.widget.Toast.makeText(
+                    this@FloatingAudioService,
+                    getString(R.string.timestamp_copied_paste_hint, stamp),
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
             }
-            android.widget.Toast.makeText(this@FloatingAudioService, message, android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

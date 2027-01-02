@@ -2,10 +2,13 @@ package com.example.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.PersistableBundle
 import android.provider.Settings
 import android.text.TextUtils
 import android.view.accessibility.AccessibilityEvent
@@ -163,17 +166,28 @@ class TimestampAccessibilityService : AccessibilityService() {
         }
 
         /**
-         * Copies " [HH:mm:ss] " to the clipboard with bold formatting strictly on [HH:mm:ss]
-         * and explicit normal (unbolded) weight on the leading and trailing spaces.
+         * Copies " [unintelligible HH:mm:ss] " to the clipboard with bold formatting strictly on
+         * the bracketed timestamp and unbolded non-collapsing spaces on both sides. Marks the clip
+         * sensitive so Android hides the large clipboard text preview card.
          */
         fun copyFormattedTimestamp(context: Context, positionMs: Long): String {
             val stamp = formatBracketTimestamp(positionMs)
             val plainText = " $stamp "
-            val htmlText = "<span style=\"font-weight:400;\">&#32;</span>" +
+            val htmlText = "<span style=\"font-weight:400;\">&nbsp;</span>" +
                 "<b style=\"font-weight:700;\">$stamp</b>" +
-                "<span style=\"font-weight:400;\">&#32;</span>"
+                "<span style=\"font-weight:400;\">&nbsp;</span>"
+            val clipData = ClipData.newHtmlText("Timestamp", plainText, htmlText).apply {
+                val sensitiveKey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    ClipDescription.EXTRA_IS_SENSITIVE
+                } else {
+                    "android.content.extra.IS_SENSITIVE"
+                }
+                description.extras = (description.extras ?: PersistableBundle()).apply {
+                    putBoolean(sensitiveKey, true)
+                }
+            }
             val clipboard = context.getSystemService(ClipboardManager::class.java)
-            clipboard?.setPrimaryClip(ClipData.newHtmlText("Timestamp", plainText, htmlText))
+            clipboard?.setPrimaryClip(clipData)
             return stamp
         }
 
